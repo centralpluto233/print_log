@@ -9,7 +9,7 @@ const CSS = `
 :host([data-theme="light"]){--primary-background-color:#f3f5f7;--card-background-color:#fff;--primary-text-color:#1f2328;--secondary-text-color:#59636e;--divider-color:#d0d7de;color-scheme:light}
 :host([data-theme="dark"]){--primary-background-color:#111418;--card-background-color:#1c2128;--primary-text-color:#e6edf3;--secondary-text-color:#9aa4af;--divider-color:#30363d;color-scheme:dark}
 *{box-sizing:border-box}
-.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.wrap{max-width:min(96vw,2200px);margin:0 auto;padding:16px}
 .head{display:flex;gap:8px;align-items:center;margin-bottom:12px}.head h1{font-size:22px;margin:0 auto 0 0;font-weight:500}
 .card{background:var(--card-background-color,#fff);border-radius:12px;padding:12px 16px;box-shadow:var(--ha-card-box-shadow,0 1px 3px rgba(0,0,0,.2));margin-bottom:12px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
@@ -25,6 +25,8 @@ button.danger{background:var(--error-color,#c00)}button.tiny{padding:3px 8px;fon
 .tab.on{border-color:var(--primary-color);color:var(--primary-text-color);font-weight:500}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--divider-color)}
+td{white-space:nowrap}
+td.fn{white-space:normal;max-width:380px;overflow:hidden;text-overflow:ellipsis;word-break:break-word}
 th{font-weight:500;color:var(--secondary-text-color);white-space:nowrap}th[data-sort]{cursor:pointer}
 td.n,th.n{text-align:right}.tot{display:flex;gap:24px;flex-wrap:wrap}.tot b{font-size:20px;display:block}
 .badge{font-size:11px;padding:1px 6px;border-radius:8px;background:var(--warning-color,#fa0);color:#000}
@@ -181,7 +183,7 @@ class PrintLogPanel extends HTMLElement {
       <div class="card" style="overflow:auto"><table><thead><tr>${this.admin ? '<th><input type="checkbox" id="selall"></th>' : ""}<th></th>${th("ended_at", t("end"))}${th("filename", t("file"))}${th("person", t("person"))}${th("role", t("role"))}
         ${th("filament", t("filament"))}${multi ? th("printer", t("printer")) : ""}${th("duration_s", t("duration"), 1)}${th("length_m", t("meters"), 1)}${th("energy_kwh", t("energy"), 1)}
         ${th("total_cost", t("cost"), 1)}${th("price", t("price"), 1)}${th("profit", t("profit"), 1)}${th("paid_at", t("paid"))}${th("status", t("status"))}<th></th></tr></thead><tbody>
-        ${res.items.map((p) => `<tr>${this.admin ? `<td><input type="checkbox" data-sel="${p.id}"></td>` : ""}<td>${p.thumbnail ? `<img class="thumb" data-thumb="${esc(p.thumbnail)}" alt="">` : ""}</td><td>${this.dt(p.ended_at)}</td><td>${esc(p.filename) || '<span class="muted">-</span>'}</td>
+        ${res.items.map((p) => `<tr>${this.admin ? `<td><input type="checkbox" data-sel="${p.id}"></td>` : ""}<td>${p.thumbnail ? `<img class="thumb" data-thumb="${esc(p.thumbnail)}" alt="">` : ""}</td><td>${this.dt(p.ended_at)}</td><td class="fn" title="${esc(p.filename)}">${esc(p.filename) || '<span class="muted">-</span>'}</td>
           <td>${esc(p.person) || `<span class="badge">${t("pick")}</span>`}</td><td>${esc(p.role)}</td><td>${esc(p.filament) || `<span class="badge">${t("pick")}</span>`}</td>
           ${multi ? `<td>${esc(p.printer)}</td>` : ""}<td class="n">${dur(p.duration_s)}</td><td class="n">${p.length_m.toFixed(2)}</td>
           <td class="n">${p.energy_kwh == null ? "" : p.energy_kwh.toFixed(2) + " kWh"}</td><td class="n">${this.money(p.total_cost)}</td>
