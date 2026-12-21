@@ -64,8 +64,25 @@ class PrintLogPanel extends HTMLElement {
     this.exportSettlement = exportSettlement;
     this.t = makeT("en");
   }
-  set hass(h) { const first = !this._hass; this._hass = h; if (first) this.init(); }
+  set hass(h) { const first = !this._hass; this._hass = h; if (first) this.start(); }
   set narrow(_) {} set panel(_) {} set route(_) {}
+  connectedCallback() { if (this._hass && !this._ready && !this._starting) this.start(); }
+  async start() {
+    if (this._starting) return;
+    this._starting = true;
+    for (let i = 0; i < 3 && !this._ready; i++) {
+      try { await this.init(); this._ready = true; }
+      catch (e) {
+        this.showError(e);
+        await new Promise((r) => setTimeout(r, 1000 * (i + 1)));
+      }
+    }
+    this._starting = false;
+  }
+  showError(e) {
+    const r = this.shadowRoot.getElementById("root");
+    if (r) r.innerHTML = `<div class="err">${esc(e?.message || e)}</div>`;
+  }
   get admin() { return !!this._hass?.user?.is_admin; }
   get lang() { const l = this.prefs.lang === "auto" ? (this._hass?.language || "en") : this.prefs.lang; return LANGS[l.slice(0, 2)] ? l.slice(0, 2) : "en"; }
   get printers() { return this.lists.printers.filter((p) => !p.archived); }
@@ -83,7 +100,7 @@ class PrintLogPanel extends HTMLElement {
   async init() {
     try { const r = await this._hass.callWS({type: "frontend/get_user_data", key: PREF_KEY}); this.prefs = {...this.prefs, ...(r?.value || {})}; } catch (e) { /* older HA */ }
     this.applyPrefs();
-    this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap" id="root"></div><div id="modal"></div>`;
+    this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap" id="root"><div class="muted">Loading\u2026</div></div><div id="modal"></div>`;
     await this.loadLists();
     await this.render();
   }
